@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: cinema-management
+
+  profiles:
+    active: dev
+
+  config:
+    import: file:.env[.properties]
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8089
+
+cinema:
+  jwt:
+    issuer: ${JWT_ISSUER:koda-cinema}
+    audience: ${JWT_AUDIENCE:koda-cinema-api}
+    ttl-minutes: ${JWT_TTL_MINUTES:30}
+    secret-base64: ${JWT_SECRET_BASE64:dGhpc2lzYWRldmVsb3BtZW50c2VjcmV0a2V5MzJieXRlcw==}
+  notification:
+    enabled: ${NOTIFICATION_ENABLED:false}
+    base-url: ${NOTIFICATION_BASE_URL:http://localhost:8099}
+    connect-timeout-ms: ${NOTIFICATION_CONNECT_TIMEOUT_MS:500}
+    read-timeout-ms: ${NOTIFICATION_READ_TIMEOUT_MS:700}
+    reconcile-delay-ms: ${NOTIFICATION_RECONCILE_DELAY_MS:1000}

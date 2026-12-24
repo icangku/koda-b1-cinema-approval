@@ -1,0 +1,138 @@
+@host = http://localhost:8089
+
+### ==========================================
+### 1. CINEMA CRUD & PAGINATION
+### ==========================================
+
+### Get All Cinemas (Paginated)
+GET {{host}}/api/cinemas?page=0&size=10&sort=id,asc
+
+### Search Cinemas by Name or City
+GET {{host}}/api/cinemas?search=Jakarta&page=0&size=10
+
+### Get Cinema by ID
+GET {{host}}/api/cinemas/1
+
+### Create Cinema
+POST {{host}}/api/cinemas
+Content-Type: application/json
+
+{
+  "name": "Koda Cinema Tunjungan Plaza",
+  "city": "Surabaya",
+  "address": "Jl. Jenderal Basuki Rachmat No.8-12, Surabaya"
+}
+
+### Update Cinema
+PUT {{host}}/api/cinemas/1
+Content-Type: application/json
+
+{
+  "name": "Koda Cinema Grand Indonesia",
+  "city": "Jakarta",
+  "address": "Jl. M.H. Thamrin No.1, Lt. 8, Jakarta Pusat"
+}
+
+### Delete Cinema (Ganti ID dengan cinema yang baru dibuat jika tidak ingin hapus seed)
+DELETE {{host}}/api/cinemas/3
+
+
+### ==========================================
+### 2. STUDIO CRUD, DERIVED FILTERING & PAGINATION
+### ==========================================
+
+### Get All Studios (Paginated)
+GET {{host}}/api/studios?page=0&size=10&sort=id,asc
+
+### Filter Studios by Cinema ID & Studio Type (Derived Query + Pagination)
+GET {{host}}/api/studios?cinemaId=1&studioType=IMAX&page=0&size=10
+
+### Get Studio by ID
+GET {{host}}/api/studios/1
+
+### Create Studio (One Cinema -> Many Studios)
+POST {{host}}/api/studios
+Content-Type: application/json
+
+{
+  "cinemaId": 1,
+  "name": "Studio 3",
+  "studioType": "DOLBY_ATMOS",
+  "capacity": 100
+}
+
+### Update Studio
+PUT {{host}}/api/studios/1
+Content-Type: application/json
+
+{
+  "cinemaId": 1,
+  "name": "Studio 1",
+  "studioType": "IMAX",
+  "capacity": 130
+}
+
+### Delete Studio
+DELETE {{host}}/api/studios/4
+
+
+### ==========================================
+### 3. SEAT CREATION, RETRIEVAL & FILTERING BY STUDIO
+### ==========================================
+
+### Get All Seats in Studio 1
+GET {{host}}/api/studios/1/seats
+
+### Filter Seats in Studio 1 by Seat Type & Availability (Derived Query)
+GET {{host}}/api/studios/1/seats?seatType=VIP&isAvailable=true
+
+### Create Seat in Studio 1
+POST {{host}}/api/studios/1/seats
+Content-Type: application/json
+
+{
+  "seatNumber": "B2",
+  "rowLabel": "B",
+  "seatType": "VIP",
+  "isAvailable": true
+}
+
+### Test Duplicate Seat in Same Studio (Harus return 409 Conflict)
+POST {{host}}/api/studios/1/seats
+Content-Type: application/json
+
+{
+  "seatNumber": "B2",
+  "rowLabel": "B",
+  "seatType": "VIP",
+  "isAvailable": true
+}
+
+### Test Same Seat Number in Different Studio (Harus berhasil 201 Created)
+POST {{host}}/api/studios/2/seats
+Content-Type: application/json
+
+{
+  "seatNumber": "B2",
+  "rowLabel": "B",
+  "seatType": "REGULAR",
+  "isAvailable": true
+}
+
+
+### ==========================================
+### 4. NEGATIVE / VALIDATION TESTS
+### ==========================================
+
+### Create Cinema Invalid Payload (Harus return 400 Bad Request)
+POST {{host}}/api/cinemas
+Content-Type: application/json
+
+{
+  "name": "",
+  "city": "",
+  "address": ""
+}
+
+### Get Non-Existent Studio (Harus return 404 Not Found)
+GET {{host}}/api/studios/9999

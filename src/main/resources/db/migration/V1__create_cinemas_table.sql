@@ -1,0 +1,9 @@
+CREATE TABLE cinemas (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    city VARCHAR(80) NOT NULL,
+    address VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_cinemas_name_city UNIQUE (name, city)
+);

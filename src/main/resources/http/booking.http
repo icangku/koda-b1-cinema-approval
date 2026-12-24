@@ -1,0 +1,62 @@
+@host = http://localhost:8089
+
+### ==========================================
+### BOOKING & RBAC FLOW
+### ==========================================
+
+### 1. Login as Customer
+# @name customerLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@kodacinema.com",
+  "password": "Password123!"
+}
+
+### 2. Customer tries to create a Cinema (Expected: 403 Forbidden)
+POST {{host}}/api/cinemas
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Unauthorized Cinema",
+  "city": "Jakarta",
+  "address": "Jl. Sudirman No. 1"
+}
+
+### 3. Get Available Seats for Showtime 1 (Public)
+GET {{host}}/api/showtimes/1/seats?status=AVAILABLE
+
+### 4. Create Booking (Multi-seat reservation, status PENDING_PAYMENT, seats become HELD)
+# @name createBooking
+POST {{host}}/api/bookings
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "showtimeId": 1,
+  "showtimeSeatIds": [1, 2]
+}
+
+### 5. Attempt Double Booking Same Seats (Expected: 409 Conflict)
+POST {{host}}/api/bookings
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "showtimeId": 1,
+  "showtimeSeatIds": [1]
+}
+
+### 6. Get My Bookings
+GET {{host}}/api/bookings
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+
+### 7. Get Booking by ID (Ownership Validated)
+GET {{host}}/api/bookings/{{createBooking.response.body.id}}
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+
+### 8. Cancel Pending Booking (Releases HELD seats back to AVAILABLE)
+PATCH {{host}}/api/bookings/{{createBooking.response.body.id}}/cancel
+Authorization: Bearer {{customerLogin.response.body.accessToken}}

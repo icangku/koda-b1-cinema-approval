@@ -1,0 +1,49 @@
+@host = http://localhost:8089
+
+### ==========================================
+### AUTHENTICATION & JWT
+### ==========================================
+
+### 1. Register Customer (Default Role: CUSTOMER)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "customer@kodacinema.com",
+  "password": "Password123!"
+}
+
+### 2. Register Duplicate Email (Expected: 409 Conflict)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "customer@kodacinema.com",
+  "password": "Password123!"
+}
+
+### 3. Login & Capture Access Token
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@kodacinema.com",
+  "password": "Password123!"
+}
+
+### 4. Login with Wrong Password (Expected: 401 Unauthorized)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@kodacinema.com",
+  "password": "WrongPassword!"
+}
+
+### 5. Get Current User (Authenticated with JWT Bearer Token)
+GET {{host}}/api/auth/me
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 6. Get Current User Without Token (Expected: 401 Unauthorized)
+GET {{host}}/api/auth/me
